@@ -183,3 +183,16 @@ p { margin: 0 0 1em; }
   .contact-in { grid-template-columns: 1fr; gap: 32px; }
   .section { padding-top: 72px; }
 }
+
+/* AI speed comparison */
+.speed { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
+.speed-row { display: grid; grid-template-columns: 1fr 140px 140px; align-items: center; padding: 18px 28px; border-top: 1px solid var(--line); font-size: 16px; }
+.speed-row:first-child { border-top: 0; }
+.speed-head { background: #f1f3f7; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 12px 28px; }
+.speed .before { color: #9aa1b2; text-decoration: line-through; text-decoration-color: rgba(154, 161, 178, .6); }
+.speed .now { font-family: Montserrat, sans-serif; font-weight: 700; color: var(--navy); }
+.speed-row:not(.speed-head) .now::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); margin-right: 10px; vertical-align: middle; }
+@media (max-width: 900px) {
+  .speed-row { grid-template-columns: 1fr 70px 80px; padding: 14px 16px; font-size: 15px; }
+  .speed-head { padding: 10px 16px; }
+}
