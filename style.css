@@ -116,7 +116,7 @@ p { margin: 0 0 1em; }
 .project-featured { display: grid; grid-template-columns: 1.1fr 1fr; margin-bottom: 24px; }
 .project-featured .project-img { border-bottom: 0; border-right: 1px solid var(--line); display: flex; align-items: center; }
 .project-featured h3 { font-size: 23px; }
-.project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 
 /* timeline */
 .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
