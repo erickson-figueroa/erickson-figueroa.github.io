@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DE Factory · OneCore Data</title>
+<meta name="description" content="An agentic data engineering factory on Microsoft Fabric: a human director, Claude Code as plant manager, 9 specialist agents and Codex as auditor.">
+<meta property="og:title" content="DE Factory · OneCore Data">
+<meta property="og:description" content="An agentic data engineering factory on Microsoft Fabric: a human director, Claude Code as plant manager, 9 specialist agents and Codex as auditor.">
+<meta property="og:image" content="https://erickson-figueroa.github.io/de-factory/preview.png">
+<meta property="og:url" content="https://erickson-figueroa.github.io/de-factory/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#243e80; --blue:#336eb6; --yellow:#f3cc3e; --ink:#141a2b; --muted:#5b6275; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#eef1f6; font-family:Inter, system-ui, sans-serif; color:var(--ink); }
+  #stage { position:fixed; inset:0; }
+  canvas { display:block; }
+  #labels { position:fixed; inset:0; pointer-events:none; }
+  .lbl { position:absolute; transform:translate(-50%, -100%); white-space:nowrap; text-align:center;
+         background:rgba(255,255,255,.92); border:1px solid #dde2ea; border-radius:10px; padding:5px 10px 6px;
+         box-shadow:0 4px 14px rgba(20,26,43,.08); transition:transform .3s, background .3s, border-color .3s; }
+  .lbl b { display:block; font-family:Montserrat, sans-serif; font-size:13px; }
+  .lbl span { font-size:11px; color:var(--muted); }
+  .lbl.on { background:var(--navy); border-color:var(--navy); transform:translate(-50%, -112%) scale(1.06); }
+  .lbl.on b { color:#fff; } .lbl.on span { color:#cfd6e8; }
+  .lbl.hq { background:#fff7ec; border-color:#f0c9a8; }
+  .lbl.dir { background:#fffbe8; border-color:#f3cc3e; }
+  .lbl.cx { background:#eaf6f1; border-color:#a9dcc7; }
+  .lbl.below { transform:translate(-50%, 0); }
+  .panel { position:fixed; background:rgba(255,255,255,.94); border:1px solid #dde2ea; border-radius:16px;
+           box-shadow:0 10px 30px rgba(20,26,43,.10); backdrop-filter:blur(6px); }
+  #left { top:20px; left:20px; width:300px; padding:20px 20px 16px; }
+  #left h1 { font-family:Montserrat, sans-serif; font-size:21px; margin:0 0 2px; }
+  #left .sub { font-size:12.5px; color:var(--muted); margin:0 0 14px; line-height:1.45; }
+  ol { list-style:none; margin:0; padding:0; }
+  ol li { display:flex; align-items:center; gap:9px; font-size:13px; padding:5px 8px; border-radius:8px; color:#3d4458; }
+  ol li .n { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:600;
+             background:#eef1f6; color:var(--muted); flex:none; }
+  ol li .g { margin-left:auto; font-size:11px; color:#a07a00; background:#fdf3cf; border-radius:6px; padding:1px 6px; }
+  ol li.done { color:#8a91a3; } ol li.done .n { background:#dff3e8; color:#1f8a57; }
+  ol li.on { background:var(--navy); color:#fff; } ol li.on .n { background:var(--yellow); color:var(--navy); }
+  ol li.on .g { background:var(--yellow); color:var(--navy); }
+  #log { bottom:20px; left:20px; width:640px; padding:14px 16px; font-family:ui-monospace, "SFMono-Regular", Menlo, monospace; font-size:12px; }
+  #log .t { font-family:Inter, sans-serif; font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--blue); margin-bottom:6px; }
+  #log div.l { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:2px 0; color:#3d4458; }
+  #log div.l:last-child { color:var(--ink); font-weight:600; }
+  #log .who { color:var(--blue); }
+  #log .ok { color:#1f8a57; }
+  #legend { top:20px; right:20px; width:250px; padding:16px 18px; font-size:12.5px; }
+  #legend .t { font-family:Montserrat, sans-serif; font-weight:700; font-size:13px; margin-bottom:8px; }
+  #legend div.r { display:flex; align-items:center; gap:9px; padding:4px 0; color:#3d4458; }
+  #legend i { width:12px; height:12px; border-radius:4px; flex:none; }
+  #ctl { bottom:20px; right:20px; padding:10px; display:flex; gap:8px; }
+  #ctl button { font:600 13px Inter, sans-serif; border:1px solid #cfd3dc; background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; }
+  #ctl button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  #gate { position:fixed; top:20px; left:50%; transform:translate(-50%, -220%); transition:transform .35s ease;
+          background:var(--yellow); color:var(--navy); font:700 14px Montserrat, sans-serif; padding:10px 18px; border-radius:999px;
+          box-shadow:0 8px 24px rgba(36,62,128,.25); }
+  #gate.show { transform:translate(-50%, 0); }
+  #repo { display:block; margin-top:12px; font-size:12.5px; font-weight:600; color:var(--blue); text-decoration:none; }
+  #repo:hover { text-decoration:underline; }
+  @media (max-width: 1100px) { #legend { display:none; } #log { width:calc(100% - 40px); } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="labels"></div>
+
+<div id="left" class="panel">
+  <h1>DE Factory</h1>
+  <p class="sub" id="sub"></p>
+  <ol id="steps"></ol>
+  <a id="repo" href="https://github.com/erickson-figueroa/microsoft-fabric-projects/tree/main/projects/05-agentic-de-factory" target="_blank" rel="noopener"></a>
+</div>
+<div id="legend" class="panel">
+  <div class="t" data-i="who"></div>
+  <div class="r"><i style="background:#f3cc3e"></i><span data-i="l1"></span></div>
+  <div class="r"><i style="background:#d97757"></i><span data-i="l2"></span></div>
+  <div class="r"><i style="background:#1f9e7a"></i><span data-i="l3"></span></div>
+  <div class="r"><i style="background:#8a94a8"></i><span data-i="l4"></span></div>
+  <div class="r"><i style="background:#f3cc3e;border-radius:50%"></i><span data-i="l5"></span></div>
+</div>
+<div id="log" class="panel"><div class="t" data-i="log"></div><div id="lines"></div></div>
+<div id="ctl" class="panel"><button id="play" class="on"></button><button id="spd"></button><button id="lang"></button></div>
+<div id="gate"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+// ---------- data ----------
+// Idioma: ?lang=es|en; si no, el del navegador. / Language: ?lang=es|en, otherwise the browser's.
+const Q = new URLSearchParams(location.search);
+const LANG = (Q.get("lang") || (navigator.language || "en")).toLowerCase().startsWith("es") ? "es" : "en";
+const L = (es, en) => LANG === "es" ? es : en;
+document.documentElement.lang = LANG;
+
+// Bitácora con los datos reales del proyecto modelo (Altamar Distribución, dic 2026).
+const DEPTS = [
+  { name:L("Descubrimiento","Discovery"), agent:"de-discovery", color:"#5b8def", cell:[-9,-6], gate:L("Alcance","Scope"),
+    log:L(["de-discovery › Altamar Distribución: 8 requisitos (R1–R8), cada uno con su prueba",
+           "de-discovery › perfil de 3 fuentes con Polars: ERP, inventario CSV, tasas del Banco de Canadá"],
+          ["de-discovery › Altamar Distribución: 8 requirements (R1–R8), each with its test",
+           "de-discovery › Polars profile of 3 sources: ERP, inventory CSV, Bank of Canada rates"]) },
+  { name:L("Arquitectura","Architecture"), agent:"de-architect", color:"#8b6cf0", cell:[-3,-6], gate:L("Arquitectura","Architecture"),
+    log:L(["de-architect › 8 ADR: taller local, medallion, Warehouse y Direct Lake",
+           "de-architect › diagrama de la arquitectura y costo de la capacidad"],
+          ["de-architect › 8 ADRs: local workshop, medallion, Warehouse and Direct Lake",
+           "de-architect › architecture diagram and capacity cost"]) },
+  { name:L("Ingesta","Ingestion"), agent:"de-ingestion", color:"#2fb8a6", cell:[3,-6],
+    log:L(["de-ingestion › landing con Polars: ERP, inventario y tasas",
+           "de-ingestion › sjd_01_bronze.py en Spark 4.1 (Docker), el mismo código que en Fabric"],
+          ["de-ingestion › Polars landing: ERP, inventory and rates",
+           "de-ingestion › sjd_01_bronze.py on Spark 4.1 (Docker), the same code as in Fabric"]) },
+  { name:L("Transformación","Transformation"), agent:"de-transform", color:"#f08a3c", cell:[9,-6],
+    log:L(["de-transform › dbt en T-SQL: staging → intermediate → marts",
+           "de-transform › estrella: 4 dimensiones, 3 hechos y una tabla de auditoría"],
+          ["de-transform › dbt in T-SQL: staging → intermediate → marts",
+           "de-transform › star schema: 4 dimensions, 3 facts and an audit table"]) },
+  { name:L("Calidad","Quality"), agent:"de-quality", color:"#e0566b", cell:[9,0],
+    log:L(["de-quality › dbt build: 60 de 60 en verde · verificador de T-SQL para Fabric",
+           "codex › 3 rondas de revisión independiente: aprobado"],
+          ["de-quality › dbt build: 60 of 60 green · T-SQL checker for Fabric",
+           "codex › 3 rounds of independent review: approved"]) },
+  { name:L("Semántica y BI","Semantics & BI"), agent:"de-bi", color:"#e3b21f", cell:[9,6],
+    log:L(["de-bi › sm_altamar: 7 tablas, 8 relaciones, 11 medidas DAX (Direct Lake)",
+           "de-bi › rpt_altamar: reporte de 3 páginas generado como código"],
+          ["de-bi › sm_altamar: 7 tables, 8 relationships, 11 DAX measures (Direct Lake)",
+           "de-bi › rpt_altamar: 3-page report generated as code"]) },
+  { name:L("Despliegue CI/CD","CI/CD Deployment"), agent:"de-release", color:"#336eb6", cell:[3,6], gate:L("Producción","Production"),
+    log:L(["de-release › Airflow corre el taller completo y espera la puerta",
+           "de-release › Fabric por API: SJD en 112 s, dbt 60/60, 9 medidas iguales al taller"],
+          ["de-release › Airflow runs the whole workshop and waits for the gate",
+           "de-release › Fabric via API: SJD in 112 s, dbt 60/60, 9 measures equal to the workshop"]) },
+  { name:L("Operación y FinOps","Operations & FinOps"), agent:"de-ops", color:"#4caf7a", cell:[-3,6],
+    log:L(["de-ops › presupuesto con alertas al 50, 80 y 100 %",
+           "de-ops › capacidad en pausa cuando no se usa"],
+          ["de-ops › budget with alerts at 50, 80 and 100 %",
+           "de-ops › capacity paused when it is not in use"]) },
+  { name:L("Entrega","Handover"), agent:"de-docs", color:"#b57fd6", cell:[-9,6], gate:L("Entrega","Handover"),
+    log:L(["de-docs › informe del director, guía paso a paso y runbook",
+           "de-docs › caso de estudio para el portafolio"],
+          ["de-docs › director's report, step-by-step guide and runbook",
+           "de-docs › case study for the portfolio"]) },
+];
+const UI = {
+  sub: L("La fábrica de ingeniería de datos de OneCore Data. Un proyecto de cliente recorre 9 departamentos; Erickson dirige y aprueba las 4 puertas.",
+         "OneCore Data's data engineering factory. A client project goes through 9 departments; Erickson directs and approves the 4 gates."),
+  repo: L("Código y documentación en GitHub →", "Code and documentation on GitHub →"),
+  who: L("Quién trabaja", "Who works"), l1: L("Erickson · director humano", "Erickson · human director"),
+  l2: L("Claude Code · jefe de planta", "Claude Code · plant manager"), l3: L("Codex · auditor independiente", "Codex · independent auditor"),
+  l4: L("Agentes de cada departamento", "Department agents"), l5: L("Puerta: aprobación del director", "Gate: the director's approval"),
+  log: L("Bitácora de la planta", "Plant log"),
+};
+document.getElementById("sub").textContent = UI.sub;
+document.getElementById("repo").textContent = UI.repo;
+document.querySelectorAll("[data-i]").forEach(el => el.textContent = UI[el.dataset.i]);
+const CLIENT = [-9, 0];
+const STAGE = 4.2, DWELL = 2.8, MOVE = STAGE - DWELL;       // seconds per department
+const LOOP = (DEPTS.length + 1) * STAGE;                     // + the trip back to the client
+
+// ---------- renderer, camera, lights ----------
+const host = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#eef1f6");
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+const TGT = new THREE.Vector3(-1.5, 2.2, 1.5);
+cam.position.copy(TGT).add(new THREE.Vector3(30, 30, 30)); cam.lookAt(TGT);
+scene.add(new THREE.HemisphereLight("#ffffff", "#b9c3d6", 1.6));
+const sun = new THREE.DirectionalLight("#ffffff", 2.2);
+sun.position.set(-12, 26, 14); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left:-24, right:24, top:24, bottom:-24, near:1, far:80 });
+scene.add(sun);
+
+// cartoon materials: toon shading with a 3-step ramp
+const ramp = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+const toon = (c, extra={}) => new THREE.MeshToonMaterial({ color:c, gradientMap:ramp, ...extra });
+const glow = c => new THREE.MeshBasicMaterial({ color:c });
+const box = (w,h,d,r=0.12) => new RoundedBoxGeometry(w,h,d,3,r);
+function mesh(geo, mat, x=0, y=0, z=0, parent=scene) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x,y,z);
+  m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+const lighten = (hex, k) => new THREE.Color(hex).lerp(new THREE.Color("#ffffff"), k);
+
+// ---------- floor ----------
+mesh(box(27, 0.6, 19.5, 0.4), toon("#dfe4ee"), 0, -0.3, 0);
+mesh(box(26.2, 0.08, 18.7, 0.3), toon("#f7f8fb"), 0, 0.02, 0);
+
+// conveyor belt along the loop
+const path = [CLIENT, ...DEPTS.map(d => d.cell), CLIENT];
+for (let i = 0; i < path.length - 1; i++) {
+  const [ax, az] = path[i], [bx, bz] = path[i+1];
+  const len = Math.hypot(bx-ax, bz-az);
+  const belt = mesh(box(len + 0.9, 0.16, 0.9, 0.06), toon("#4a5368"), (ax+bx)/2, 0.12, (az+bz)/2);
+  belt.rotation.y = -Math.atan2(bz-az, bx-ax);
+}
+
+// ---------- robots ----------
+function robot(color, s=1, eye="#7df9ff") {
+  const g = new THREE.Group();
+  const body = mesh(new THREE.CapsuleGeometry(0.42*s, 0.55*s, 6, 16), toon(color), 0, 0.85*s, 0, g);
+  const head = mesh(box(0.95*s, 0.72*s, 0.8*s, 0.22*s), toon(lighten(color, .35)), 0, 1.78*s, 0, g);
+  mesh(box(0.72*s, 0.3*s, 0.1*s, 0.08*s), toon("#1d2433"), 0, 1.8*s, 0.38*s, g);          // visor
+  const eyes = [-0.16, 0.16].map(x => mesh(new THREE.SphereGeometry(0.07*s, 12, 12), glow(eye), x*s, 1.8*s, 0.44*s, g));
+  mesh(new THREE.CylinderGeometry(0.03*s, 0.03*s, 0.35*s), toon("#9aa3b5"), 0, 2.3*s, 0, g);
+  const tip = mesh(new THREE.SphereGeometry(0.09*s, 12, 12), glow(eye), 0, 2.5*s, 0, g);
+  const arms = [-1, 1].map(side => {
+    const pivot = new THREE.Group(); pivot.position.set(side*0.5*s, 1.15*s, 0); g.add(pivot);
+    const a = mesh(new THREE.CapsuleGeometry(0.11*s, 0.42*s, 4, 10), toon(lighten(color, .15)), 0, -0.28*s, 0, pivot);
+    return pivot;
+  });
+  return { g, head, eyes, tip, arms, body };
+}
+
+function person() {                                        // Erickson, the human director
+  const g = new THREE.Group();
+  mesh(new THREE.CapsuleGeometry(0.4, 0.55, 6, 16), toon("#243e80"), 0, 0.85, 0, g);     // jacket
+  mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.25, 12), toon("#141a2b"), 0, 1.45, 0, g);  // t-shirt collar
+  const head = mesh(new THREE.SphereGeometry(0.36, 20, 20), toon("#b97a4f"), 0, 1.82, 0, g);
+  const hair = mesh(new THREE.SphereGeometry(0.37, 20, 20, 0, Math.PI*2, 0, Math.PI/2.3), toon("#1b1b1f"), 0, 1.86, -0.02, g);
+  mesh(new THREE.SphereGeometry(0.3, 16, 16, 0, Math.PI*2, Math.PI/1.9, Math.PI/2.6), toon("#1b1b1f"), 0, 1.78, 0.06, g); // beard
+  [-0.12, 0.12].map(x => mesh(new THREE.SphereGeometry(0.045, 10, 10), glow("#141a2b"), x, 1.88, 0.33, g));
+  return { g, head };
+}
+
+// ---------- departments ----------
+const depts = DEPTS.map((d, i) => {
+  const [x, z] = d.cell;
+  const pad = mesh(box(5.2, 0.3, 5.2, 0.18), toon(lighten(d.color, .72)), x, 0.15, z);
+  mesh(box(5.2, 1.5, 0.35, 0.1), toon(lighten(d.color, .45)), x, 0.95, z - 2.43);              // back wall
+  mesh(box(0.35, 1.5, 5.2, 0.1), toon(lighten(d.color, .55)), x - 2.43, 0.95, z);              // side wall
+  mesh(box(1.9, 0.12, 0.55, 0.05), toon(d.color), x - 0.6, 1.95, z - 2.2);                      // sign strip
+  const desk = mesh(box(1.9, 0.75, 0.9, 0.08), toon("#ffffff"), x - 0.4, 0.68, z - 0.9);
+  mesh(box(1.15, 0.72, 0.08, 0.05), toon("#232a38"), x - 0.4, 1.45, z - 1.22);                 // monitor
+  const screen = mesh(new THREE.PlaneGeometry(1.0, 0.58), new THREE.MeshBasicMaterial({ color:"#1e2b45" }), x - 0.4, 1.45, z - 1.17);
+  const bars = [0,1,2].map(k => mesh(new THREE.PlaneGeometry(0.6, 0.06), glow(lighten(d.color,.2)), x - 0.55 + 0.1*k, 1.58 - k*0.13, z - 1.16));
+  const r = robot("#8a94a8", 0.9, lighten(d.color, .1));
+  r.g.position.set(x - 0.4, 0.3, z + 0.05); r.g.rotation.y = Math.PI; scene.add(r.g);
+  const gateLight = d.gate ? mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshBasicMaterial({ color:"#c9ced8" }), x + 1.9, 2.4, z - 1.9) : null;
+  if (gateLight) mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.1), toon("#9aa3b5"), x + 1.9, 1.3, z - 1.9);
+  return { ...d, x, z, pad, screen, bars, r, gateLight };
+});
+
+// client dock
+mesh(box(5.2, 0.3, 5.2, 0.18), toon("#e8ebf2"), CLIENT[0], 0.15, CLIENT[1]);
+mesh(box(1.6, 1.2, 1.6, 0.12), toon("#cfd6e8"), CLIENT[0] - 1.2, 0.9, CLIENT[1] - 1.2);
+mesh(box(1.1, 0.8, 1.1, 0.12), toon("#e3e8f2"), CLIENT[0] - 1.3, 1.9, CLIENT[1] - 1.3);
+
+// director's office: glass box on a platform, centre left
+const OFF = [-3, 0];
+mesh(box(5.4, 0.5, 5.4, 0.2), toon("#d9dfeb"), OFF[0], 0.25, OFF[1]);
+const glass = new THREE.Mesh(box(5, 2.6, 5, 0.25), new THREE.MeshPhysicalMaterial({ color:"#cfe3ff", transparent:true, opacity:.22, roughness:.1 }));
+glass.position.set(OFF[0], 1.8, OFF[1]); scene.add(glass);
+mesh(box(2.2, 0.7, 1.1, 0.08), toon("#ffffff"), OFF[0], 0.85, OFF[1] - 0.6);
+mesh(box(1.0, 0.6, 0.07, 0.04), toon("#232a38"), OFF[0], 1.55, OFF[1] - 0.95);
+const dirScreen = mesh(new THREE.PlaneGeometry(0.9, 0.5), new THREE.MeshBasicMaterial({ color:"#f3cc3e" }), OFF[0], 1.55, OFF[1] - 0.9);
+const human = person(); human.g.position.set(OFF[0], 0.5, OFF[1] + 0.35); human.g.rotation.y = Math.PI; scene.add(human.g);
+
+// Claude Code: the plant manager on a podium, centre right
+const HQ = [3, 0];
+mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.5, 32), toon("#f6e3d6"), HQ[0], 0.25, HQ[1]);
+const claude = robot("#d97757", 1.35, "#ffe7c2"); claude.g.position.set(HQ[0], 0.5, HQ[1]); scene.add(claude.g);
+const beamGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const beam = new THREE.Line(beamGeo, new THREE.LineDashedMaterial({ color:"#d97757", dashSize:.35, gapSize:.25 }));
+scene.add(beam);
+
+// Codex: the independent auditor that follows the work
+const codex = robot("#1f9e7a", 0.95, "#c8ffe9"); scene.add(codex.g);
+const lens = mesh(new THREE.TorusGeometry(0.32, 0.06, 8, 24), toon("#1d2433"), 0.55, 1.3, 0.3, codex.g);
+
+// the client project travelling through the plant
+const crate = new THREE.Group(); scene.add(crate);
+mesh(box(1.1, 0.9, 1.1, 0.12), toon("#f3cc3e"), 0, 0.65, 0, crate);
+mesh(box(1.14, 0.16, 1.14, 0.03), toon("#243e80"), 0, 0.65, 0, crate);
+mesh(box(0.16, 0.94, 1.14, 0.03), toon("#243e80"), 0, 0.65, 0, crate);
+
+// small data packets moving on the belt all the time
+const packets = Array.from({ length: 26 }, (_, i) => mesh(box(0.32, 0.32, 0.32, 0.06), toon(i % 3 ? "#336eb6" : "#f3cc3e"), 0, 0.42, 0));
+
+// ---------- path helpers ----------
+const segLen = []; let total = 0;
+for (let i = 0; i < path.length - 1; i++) { const l = Math.hypot(path[i+1][0]-path[i][0], path[i+1][1]-path[i][1]); segLen.push(l); total += l; }
+function along(u) {                       // u in [0,1) of the whole loop → x,z
+  let dist = ((u % 1) + 1) % 1 * total;
+  for (let i = 0; i < segLen.length; i++) {
+    if (dist <= segLen[i]) { const k = dist / segLen[i]; return [path[i][0] + (path[i+1][0]-path[i][0])*k, path[i][1] + (path[i+1][1]-path[i][1])*k]; }
+    dist -= segLen[i];
+  }
+  return path[0];
+}
+const ease = k => k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+function crateAt(T) {                     // where the project is, and which stage is active
+  const tt = ((T % LOOP) + LOOP) % LOOP;
+  const s = Math.floor(tt / STAGE), local = tt - s * STAGE;
+  const from = path[s], to = path[s + 1];
+  if (local < MOVE) { const k = ease(local / MOVE); return { x: from[0] + (to[0]-from[0])*k, z: from[1] + (to[1]-from[1])*k, active: -1, stage: s, local }; }
+  return { x: to[0], z: to[1], active: s < DEPTS.length ? s : -1, stage: s, local: local - MOVE };
+}
+
+// ---------- HTML overlay: labels, steps, log ----------
+const labelsEl = document.getElementById("labels");
+function label(html, cls="") { const el = document.createElement("div"); el.className = "lbl " + cls; el.innerHTML = html; labelsEl.appendChild(el); return el; }
+depts.forEach((d, i) => d.lbl = label(`<b>${i+1} · ${d.name}</b><span>${d.agent}</span>`));
+const lblClient = label(L("<b>Cliente</b><span>datos, accesos, objetivos</span>", "<b>Client</b><span>data, access, goals</span>"), "below");
+const lblDir = label(L("<b>Erickson · Director</b><span>decide y aprueba las puertas</span>", "<b>Erickson · Director</b><span>decides and approves the gates</span>"), "dir");
+const lblClaude = label(L("<b>Claude Code · jefe de planta</b><span>planifica, delega, integra</span>", "<b>Claude Code · plant manager</b><span>plans, delegates, integrates</span>"), "hq");
+const lblCodex = label(L("<b>Codex · auditor</b><span>revisa lo que otro hizo</span>", "<b>Codex · auditor</b><span>reviews what another agent built</span>"), "cx below");
+const stepsEl = document.getElementById("steps");
+DEPTS.forEach((d, i) => { const li = document.createElement("li"); li.innerHTML = `<span class="n">${i+1}</span>${d.name}${d.gate ? `<span class="g">${L("puerta", "gate")} · ${d.gate}</span>` : ""}`; stepsEl.appendChild(li); });
+const lines = document.getElementById("lines");
+function logFor(T) {
+  const tt = ((T % LOOP) + LOOP) % LOOP, out = [];
+  for (let s = 0; s < DEPTS.length; s++) {
+    const t0 = s * STAGE + MOVE;
+    DEPTS[s].log.forEach((l, k) => { if (tt >= t0 + 0.3 + k * 1.0) out.push(l); });
+    if (DEPTS[s].gate && tt >= t0 + DWELL - 0.5) out.push(`director › <span class="ok">✔ ${L(`puerta «${DEPTS[s].gate}» aprobada`, `“${DEPTS[s].gate}” gate approved`)}</span>`);
+  }
+  if (tt >= DEPTS.length * STAGE + MOVE * .6) out.push(`claude › <span class="ok">${L("proyecto entregado al cliente", "project delivered to the client")}</span>`);
+  return out.slice(-6).map(l => `<div class="l">${l.replace(/^([\w-]+) ›/, '<span class="who">$1</span> ›')}</div>`).join("");
+}
+const v3 = new THREE.Vector3();
+function place(el, x, y, z) {
+  v3.set(x, y, z).project(cam);
+  el.style.left = ((v3.x + 1) / 2 * innerWidth) + "px";
+  el.style.top = ((1 - v3.y) / 2 * innerHeight) + "px";
+}
+
+// ---------- resize ----------
+function resize() {
+  const w = innerWidth, h = innerHeight, a = w / h, d = a > 1.5 ? 13.5 : 17.5;
+  cam.left = -d * a; cam.right = d * a; cam.top = d; cam.bottom = -d; cam.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+addEventListener("resize", resize); resize();
+
+// ---------- one deterministic frame for time T ----------
+const gateEl = document.getElementById("gate");
+let lastLog = "";
+function frame(T) {
+  const c = crateAt(T);
+  crate.position.set(c.x, 0.12 + (c.active < 0 ? Math.abs(Math.sin(T * 9)) * 0.08 : 0), c.z);
+  crate.rotation.y = c.active < 0 ? Math.sin(T * 3) * .15 : 0;
+
+  depts.forEach((d, i) => {
+    const on = i === c.active, done = i < c.stage || (i === c.stage && c.active === i && c.local > DWELL * .9);
+    const speed = on ? 14 : 3;
+    d.r.arms.forEach((a, k) => a.rotation.x = -0.9 + Math.sin(T * speed + k * Math.PI) * (on ? .45 : .12));
+    d.r.g.position.y = 0.3 + (on ? Math.abs(Math.sin(T * 6)) * 0.08 : 0);
+    d.r.head.rotation.y = on ? Math.sin(T * 2) * .25 : 0;
+    d.pad.material.color.copy(lighten(d.color, on ? .35 : .72));
+    d.screen.material.color.set(on ? "#0f1a33" : "#1e2b45");
+    d.bars.forEach((b, k) => { b.scale.x = on ? 0.35 + 0.65 * Math.abs(Math.sin(T * 4 + k * 1.7)) : 0.6; b.visible = on || k === 0; });
+    if (d.gateLight) {
+      const passed = i < c.stage || (on && c.local > DWELL - 0.5);
+      const waiting = on && c.local > DWELL - 1.4 && !passed;
+      d.gateLight.material.color.set(passed ? "#2fc27a" : waiting ? (Math.sin(T * 12) > 0 ? "#f3cc3e" : "#fff2b8") : "#c9ced8");
+    }
+    d.lbl.classList.toggle("on", on);
+    stepsEl.children[i].className = on ? "on" : (i < c.stage ? "done" : "");
+    place(d.lbl, d.x - 0.4, 3.2, d.z - 1.0);
+  });
+
+  // gate banner while a gate is being approved
+  const g = c.active >= 0 && DEPTS[c.active].gate && c.local > DWELL - 0.6;
+  gateEl.classList.toggle("show", !!g);
+  if (g) gateEl.textContent = L(`✔ Puerta «${DEPTS[c.active].gate}» aprobada por Erickson`, `✔ “${DEPTS[c.active].gate}” gate approved by Erickson`);
+
+  // Claude turns to the project and points a beam at it
+  const ang = Math.atan2(c.x - HQ[0], c.z - HQ[1]);
+  claude.g.rotation.y = ang;
+  claude.g.position.y = 0.5 + Math.sin(T * 2) * 0.05;
+  claude.arms[1].rotation.x = -1.6 + Math.sin(T * 3) * 0.15; claude.arms[0].rotation.x = -0.3;
+  claude.tip.scale.setScalar(1 + Math.abs(Math.sin(T * 5)) * .5);
+  const pos = beam.geometry.attributes.position;
+  pos.setXYZ(0, HQ[0], 3.4, HQ[1]); pos.setXYZ(1, c.x, 1.2, c.z); pos.needsUpdate = true; beam.computeLineDistances();
+
+  // the director looks at the project, raises a hand at the gates
+  human.head.rotation.y = Math.max(-0.8, Math.min(0.8, Math.atan2(c.x - OFF[0], c.z - OFF[1]) - Math.PI));
+  dirScreen.material.color.set(g ? "#2fc27a" : "#f3cc3e");
+  human.g.position.y = 0.5 + (g ? Math.abs(Math.sin(T * 10)) * 0.12 : 0);
+
+  // Codex follows the project about two thirds of a stage behind and inspects with its lens
+  const cc = crateAt(T - STAGE * 0.62);
+  codex.g.position.set(cc.x + 1.2, 0.3, cc.z + 1.2);
+  codex.g.rotation.y = Math.atan2(c.x - cc.x, c.z - cc.z) * 0.3 + Math.PI * 0.25;
+  lens.rotation.z = T * 2; lens.position.y = 1.3 + Math.sin(T * 4) * 0.12;
+  codex.g.position.y = 0.3 + Math.abs(Math.sin(T * 7)) * (cc.active < 0 ? 0.1 : 0.03);
+
+  packets.forEach((p, i) => { const [x, z] = along(i / packets.length + T * 0.018); p.position.set(x, 0.42, z); p.rotation.y = T + i; });
+
+  place(lblClient, CLIENT[0] + 1.6, 0.3, CLIENT[1] + 1.6);
+  place(lblDir, OFF[0], 4.1, OFF[1]);
+  place(lblClaude, HQ[0], 4.4, HQ[1]);
+  place(lblCodex, codex.g.position.x + 0.6, 0.2, codex.g.position.z + 0.6);
+
+  const html = logFor(T);
+  if (html !== lastLog) { lines.innerHTML = html; lastLog = html; }
+  renderer.render(scene, cam);
+}
+
+// ---------- clock, controls and the ?t= seek harness ----------
+const seek = Q.get("t");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let T = 0, speed = 1, playing = seek === null && !reduce, last = performance.now();
+if (seek !== null) T = parseFloat(seek);
+if (reduce && seek === null) T = 2 * STAGE + MOVE + 1.5;
+const playBtn = document.getElementById("play"), spdBtn = document.getElementById("spd");
+const PAUSE = L("Pausa", "Pause"), PLAY = L("Reproducir", "Play"), SPEED = L("Velocidad", "Speed");
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? PAUSE : PLAY; playBtn.classList.toggle("on", playing); };
+spdBtn.onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; spdBtn.textContent = `${SPEED} ${speed}×`; };
+playBtn.textContent = playing ? PAUSE : PLAY; playBtn.classList.toggle("on", playing);
+spdBtn.textContent = `${SPEED} 1×`;
+const langBtn = document.getElementById("lang");
+langBtn.textContent = LANG === "es" ? "English" : "Español";
+langBtn.onclick = () => { const u = new URL(location.href); u.searchParams.set("lang", LANG === "es" ? "en" : "es"); location.href = u.toString(); };
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) T += dt * speed;
+  frame(T);
+  requestAnimationFrame(tick);
+}
+frame(T);
+window.__ready = true;
+console.log("loop seconds", LOOP);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
