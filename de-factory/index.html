@@ -91,7 +91,7 @@
   <div class="r"><i style="background:#f3cc3e;border-radius:50%"></i><span data-i="l5"></span></div>
 </div>
 <div id="log" class="panel"><div class="t" data-i="log"></div><div id="lines"></div></div>
-<div id="ctl" class="panel"><button id="play" class="on"></button><button id="spd"></button><button id="lang"></button></div>
+<div id="ctl" class="panel"><button id="play" class="on"></button><button id="reset"></button><button id="spd"></button><button id="lang"></button></div>
 <div id="gate"></div>
 
 <script type="module">
@@ -428,6 +428,13 @@ playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? PA
 spdBtn.onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; spdBtn.textContent = `${SPEED} ${speed}×`; };
 playBtn.textContent = playing ? PAUSE : PLAY; playBtn.classList.toggle("on", playing);
 spdBtn.textContent = `${SPEED} 1×`;
+const resetBtn = document.getElementById("reset");
+resetBtn.textContent = L("Reiniciar", "Reset");
+resetBtn.onclick = () => {           // back to the first stage, no page reload
+  T = 0; last = performance.now(); playing = true;
+  playBtn.textContent = PAUSE; playBtn.classList.add("on");
+  frame(T);
+};
 const langBtn = document.getElementById("lang");
 langBtn.textContent = LANG === "es" ? "English" : "Español";
 langBtn.onclick = () => { const u = new URL(location.href); u.searchParams.set("lang", LANG === "es" ? "en" : "es"); location.href = u.toString(); };
